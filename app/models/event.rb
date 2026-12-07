@@ -140,15 +140,19 @@ class Event < ApplicationRecord
   end
 
   def title
-    "#{actor} #{action_text} #{repository.full_name}"
+    "#{actor} #{action_text} #{repository}"
   end
 
   def html_url
     case event_type
     when 'WatchEvent'
-      "https://github.com/#{repository.full_name}/stargazers"
+      "https://github.com/#{repository}/stargazers"
     when "CreateEvent"
-      "https://github.com/#{repository.full_name}/tree/#{payload['ref']}"
+      if payload['ref_type'] == 'repository'
+        "https://github.com/#{repository}"
+      else
+        "https://github.com/#{repository}/tree/#{payload['ref']}"
+      end
     when "CommitCommentEvent"
       payload['comment']['html_url']
     when "ReleaseEvent"
@@ -156,13 +160,13 @@ class Event < ApplicationRecord
     when "IssuesEvent"
       payload['issue']['html_url']
     when "DeleteEvent"
-      "https://github.com/#{repository.full_name}"
+      "https://github.com/#{repository}"
     when "IssueCommentEvent"
       payload['comment']['html_url']
     when "PublicEvent"
-      "https://github.com/#{repository.full_name}"
+      "https://github.com/#{repository}"
     when "PushEvent"
-      "https://github.com/#{repository.full_name}/commits/#{payload['ref'].gsub("refs/heads/", '')}"
+      "https://github.com/#{repository}/commits/#{payload['ref'].gsub("refs/heads/", '')}"
     when "PullRequestReviewCommentEvent"
       payload['comment']['html_url']
     when "PullRequestReviewEvent"

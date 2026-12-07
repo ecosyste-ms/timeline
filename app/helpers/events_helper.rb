@@ -62,6 +62,21 @@ module EventsHelper
   end
 
 
+  def event_listing_url(format: nil)
+    url_for(request.path_parameters.merge(format: format, only_path: false, params: request.query_parameters.except('format', 'before', 'after')))
+  end
+
+  def event_feed_title
+    case action_name
+    when 'show'
+      "#{@repository} events in #{@year.year}"
+    when 'user'
+      "#{@actor} events in #{@year.year}"
+    else
+      "Recent #{params[:event_type].try(:titleize) || 'Event'}s"
+    end
+  end
+
   def event_name(event_type)
     case event_type
     when 'WatchEvent'

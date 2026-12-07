@@ -1,3 +1,4 @@
+<% content_for :head, auto_discovery_link_tag(:atom, event_listing_url(format: :atom), title: event_feed_title) %>
 <div class="px-4 pt-2 mb-5 text-center">
   <h1 class="display-5 fw-bold">
     <%= link_to "https://github.com/#{@actor}", target: :_blank do %>
