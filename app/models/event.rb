@@ -140,7 +140,7 @@ class Event < ApplicationRecord
   end
 
   def title
-    "#{actor} #{action_text} #{repository}"
+    "#{actor} #{action_text} #{repository}".squish
   end
 
   def html_url
@@ -203,7 +203,7 @@ class Event < ApplicationRecord
     when "IssuesEvent"
       "#{payload['action']} an issue on"
     when "DeleteEvent"
-      "deleted a #{payload['ref_type']}"
+      "deleted a #{payload['ref_type']} on"
     when "IssueCommentEvent"
       if payload['issue']['pull_request'].present?
         "#{payload['action']} a comment on a pull request on"
@@ -213,7 +213,7 @@ class Event < ApplicationRecord
     when "PublicEvent"
       'open sourced'
     when "PushEvent"
-      "pushed #{ActionController::Base.helpers.pluralize(payload['size'], 'commit')} to #{payload['ref'].gsub("refs/heads/", '')}"
+      "pushed #{ActionController::Base.helpers.pluralize(payload['size'], 'commit')} to #{payload['ref'].gsub("refs/heads/", '')} on"
     when "PullRequestReviewCommentEvent"
       "#{payload['action']} a review comment on a pull request on"
     when "PullRequestReviewEvent"
