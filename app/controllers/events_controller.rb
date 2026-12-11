@@ -1,6 +1,6 @@
 class EventsController < ApplicationController
   def index
-    redirect_to event_path(params[:id]) if params[:id].present?
+    return redirect_to event_path(params[:id]) if params[:id].present?
 
     @title = "Recent #{params[:event_type].try(:titleize) || 'Event'}s - Ecosyste.ms: Timeline"
     @scope = Event.visible.order('id DESC').limit(30)
@@ -15,6 +15,7 @@ class EventsController < ApplicationController
     end
 
     @events = @scope.order('id DESC').load
+    render "events/feed" if request.format.atom?
   end
 
   def show
@@ -39,6 +40,7 @@ class EventsController < ApplicationController
     end
 
     @events = @events.load
+    render "events/feed" if request.format.atom?
   end
 
   def user
@@ -62,5 +64,6 @@ class EventsController < ApplicationController
     end
 
     @events = @events.load
+    render "events/feed" if request.format.atom?
   end
 end

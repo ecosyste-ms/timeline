@@ -85,6 +85,34 @@ class EventTest < ActiveSupport::TestCase
     assert_equal 'https://github.com/owner/repo/discussions/123#discussioncomment-456', event.html_url
   end
 
+  test "title uses the repository name string" do
+    event = Event.new(event_type: 'WatchEvent', actor: 'alice', repository: 'owner/repo')
+
+    assert_equal 'alice starred owner/repo', event.title
+  end
+
+  test "title reads as a sentence for repository creation, delete and push events" do
+    created = Event.new(event_type: 'CreateEvent', actor: 'alice', repository: 'owner/repo', payload: { 'ref_type' => 'repository' })
+    deleted = Event.new(event_type: 'DeleteEvent', actor: 'alice', repository: 'owner/repo', payload: { 'ref_type' => 'branch' })
+    pushed = Event.new(event_type: 'PushEvent', actor: 'alice', repository: 'owner/repo', payload: { 'size' => 2, 'ref' => 'refs/heads/main' })
+
+    assert_equal 'alice created a repository: owner/repo', created.title
+    assert_equal 'alice deleted a branch on owner/repo', deleted.title
+    assert_equal 'alice pushed 2 commits to main on owner/repo', pushed.title
+  end
+
+  test "html_url uses the repository name string for repository urls" do
+    event = Event.new(event_type: 'WatchEvent', repository: 'owner/repo')
+
+    assert_equal 'https://github.com/owner/repo/stargazers', event.html_url
+  end
+
+  test "html_url links repository creation events to the repository" do
+    event = Event.new(event_type: 'CreateEvent', repository: 'owner/repo', payload: { 'ref_type' => 'repository', 'ref' => nil })
+
+    assert_equal 'https://github.com/owner/repo', event.html_url
+  end
+
   test "format_event extracts fields from event json" do
     event_json = {
       'id' => '12345',

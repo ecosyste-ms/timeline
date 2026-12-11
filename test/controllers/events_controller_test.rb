@@ -162,4 +162,62 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_template 'events/user'
   end
+
+  test 'index links and renders an atom feed without pagination cursors' do
+    get events_url(event_type: 'CreateEvent', before: @event.id)
+
+    assert_response :success
+    link = css_select('head link[rel="alternate"][type="application/atom+xml"]').sole
+    assert_includes link['href'], 'event_type=CreateEvent'
+    assert_not_includes link['href'], 'before='
+
+    get link['href']
+
+    assert_response :success
+    assert_equal 'application/atom+xml', response.media_type
+    feed = Nokogiri::XML(response.body) { |config| config.strict }
+    namespaces = { 'a' => 'http://www.w3.org/2005/Atom' }
+    entries = feed.xpath('/a:feed/a:entry', namespaces)
+
+    assert_equal ['Recent Create Events'], feed.xpath('/a:feed/a:title', namespaces).map(&:text)
+    assert_equal ['Zahabul created a branch on Zahabul/humescores'], entries.map { |entry| entry.at_xpath('a:title', namespaces).text }
+    assert_equal ["tag:timeline.ecosyste.ms,2022:events/#{@event.id}"], entries.map { |entry| entry.at_xpath('a:id', namespaces).text }
+    assert_equal ['https://github.com/Zahabul/humescores/tree/main'], entries.map { |entry| entry.at_xpath('a:link', namespaces)['href'] }
+  end
+
+  test 'repository events link and render an atom feed' do
+    get event_path('Zahabul/humescores', event_type: 'CreateEvent', before: @event.id)
+
+    assert_response :success
+    link = css_select('head link[rel="alternate"][type="application/atom+xml"]').sole
+    assert_includes link['href'], 'event_type=CreateEvent'
+    assert_not_includes link['href'], 'before='
+
+    get link['href']
+
+    assert_response :success
+    feed = Nokogiri::XML(response.body) { |config| config.strict }
+    namespaces = { 'a' => 'http://www.w3.org/2005/Atom' }
+
+    assert_equal ["Zahabul/humescores events in #{Time.now.year}"], feed.xpath('/a:feed/a:title', namespaces).map(&:text)
+    assert_equal ['Zahabul created a branch on Zahabul/humescores'], feed.xpath('/a:feed/a:entry/a:title', namespaces).map(&:text)
+  end
+
+  test 'user events link and render an atom feed' do
+    get user_path('Zahabul', event_type: 'CreateEvent', before: @event.id)
+
+    assert_response :success
+    link = css_select('head link[rel="alternate"][type="application/atom+xml"]').sole
+    assert_includes link['href'], 'event_type=CreateEvent'
+    assert_not_includes link['href'], 'before='
+
+    get link['href']
+
+    assert_response :success
+    feed = Nokogiri::XML(response.body) { |config| config.strict }
+    namespaces = { 'a' => 'http://www.w3.org/2005/Atom' }
+
+    assert_equal ["Zahabul events in #{Time.now.year}"], feed.xpath('/a:feed/a:title', namespaces).map(&:text)
+    assert_equal ['Zahabul created a branch on Zahabul/humescores'], feed.xpath('/a:feed/a:entry/a:title', namespaces).map(&:text)
+  end
 end
