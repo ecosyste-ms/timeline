@@ -23,9 +23,9 @@ class EventsController < ApplicationController
     path_format = request.path_parameters[:format]
     if path_format.present? && !%w[html atom].include?(path_format)
       @repository = "#{@repository}.#{path_format}"
-      request.path_parameters[:id] = @repository
-      request.path_parameters.delete(:format)
+      request.path_parameters = request.path_parameters.merge(id: @repository).except(:format)
       request.format = :html
+      self.formats = [:html]
     end
 
     first_event = Event.visible.where(repository: @repository).first
