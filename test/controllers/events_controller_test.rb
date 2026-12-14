@@ -38,6 +38,29 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_template 'events/show'
   end
 
+  test 'renders show for repository names containing a dot' do
+    dotted_event = Event.create({"id"=>19885440328,
+      "actor"=>"vercel",
+      "event_type"=>"CreateEvent",
+      "repository"=>"vercel/next.js",
+      "owner"=>"vercel",
+      "payload"=>{"ref"=>"canary", "ref_type"=>"branch", "master_branch"=>"canary", "description"=>nil, "pusher_type"=>"user"},
+      "created_at"=>Time.now})
+
+    get "/events/vercel/next.js"
+    assert_response :success
+    assert_template 'events/show'
+    assert_equal 'vercel/next.js', assigns(:repository)
+    assert_includes assigns(:events), dotted_event
+
+    link = css_select('head link[rel="alternate"][type="application/atom+xml"]').sole
+    assert_includes link['href'], '/events/vercel/next.js.atom'
+
+    get link['href']
+    assert_response :success
+    assert_equal 'application/atom+xml', response.media_type
+  end
+
   test 'redirects to show' do
     get events_url(id: 'Zahabul/humescores')
     assert_response :redirect

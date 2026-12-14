@@ -20,7 +20,14 @@ class EventsController < ApplicationController
 
   def show
     @repository = params[:id]
-    
+    path_format = request.path_parameters[:format]
+    if path_format.present? && !%w[html atom].include?(path_format)
+      @repository = "#{@repository}.#{path_format}"
+      request.path_parameters[:id] = @repository
+      request.path_parameters.delete(:format)
+      request.format = :html
+    end
+
     first_event = Event.visible.where(repository: @repository).first
     raise ActiveRecord::RecordNotFound if first_event.nil?
 
